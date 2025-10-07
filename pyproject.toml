@@ -6,23 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "python-backend-api-service-325"
 version = "0.1.0"
 description = "A high python backend api service project"
-authors = [{name = "Developer"}]
 requires-python = ">=3.9"
-dependencies = [
-    "fastapi>=0.104.1",
-    "uvicorn[standard]>=0.24.0",
-    "pydantic>=2.5.2",
-    "pydantic-settings>=2.1.0"
-]
 
 [tool.black]
 line-length = 88
-target-version = ['py39']
+target-version = ["py39", "py310", "py311"]
 
 [tool.isort]
 profile = "black"
+line_length = 88
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = "test_*.py"
-addopts = "-v"
+minversion = "7.0"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
+]
