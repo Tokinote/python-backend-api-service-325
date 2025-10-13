@@ -1,7 +1,7 @@
 from fastapi import APIRouter
-
+from src.api.v1.endpoints import users
 
 api_router = APIRouter()
 
-# Placeholder for endpoint routers
-# api_router.include_router(health.router, prefix="/health", tags=["health"])
+# Include specific domain routers here
+api_router.include_router(users.router, prefix="/users", tags=["users"])
