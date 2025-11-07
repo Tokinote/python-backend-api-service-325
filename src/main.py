@@ -1,32 +1,26 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
-from typing import Optional
+from starlette.middleware.cors import CORSMiddleware
 
-# Initialize the FastAPI application
+from src.api.v1.router import api_router
+from src.core.config import settings
+
 app = FastAPI(
-    title="python-backend api service-325",
-    description="A high python backend api service project demonstrating best practices.",
-    version="0.1.0"
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json"
 )
 
-class HealthResponse(BaseModel):
-    status: str
-    version: str
+# Set all CORS enabled origins
+if settings.BACKEND_CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[str(origin) for origin in settings.BACKEND_CORS_ORIGINS],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
-class ItemResponse(BaseModel):
-    item_id: int
-    query: Optional[str] = None
+app.include_router(api_router, prefix=settings.API_V1_STR)
 
-@app.get("/", response_model=HealthResponse, tags=["Core Functionality"])
-async def root():
-    """
-    Root endpoint to verify the API is running successfully.
-    """
-    return HealthResponse(status="ok", version="0.1.0")
-
-@app.get("/api/v1/items/{item_id}", response_model=ItemResponse, tags=["Core Functionality"])
-async def read_item(item_id: int, q: Optional[str] = None):
-    """
-    Retrieve an item by its ID with an optional query parameter.
-    """
-    return ItemResponse(item_id=item_id, query=q)
+@app.get("/")
+def root():
+    return {"message": f"Welcome to {settings.PROJECT_NAME}"}

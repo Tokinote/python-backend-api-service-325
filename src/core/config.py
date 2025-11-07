@@ -1,18 +1,16 @@
-from typing import List, Union
-from pydantic import AnyHttpUrl, field_validator
-from pydantic_settings import BaseSettings
+from typing import Any, Dict, List, Optional, Union
+from pydantic import AnyHttpUrl, BaseSettings, validator
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Python Backend API Service 325"
+    PROJECT_NAME: str = "python-backend api service-325"
     API_V1_STR: str = "/api/v1"
-    SECRET_KEY: str = "SUPER_SECRET_KEY_REPLACE_ME_IN_PRODUCTION"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8  # 8 days
+    SECRET_KEY: str = "supersecretkey"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8
 
-    # CORS Configuration
+    # CORS
     BACKEND_CORS_ORIGINS: List[AnyHttpUrl] = []
 
-    @field_validator("BACKEND_CORS_ORIGINS", mode="before")
-    @classmethod
+    @validator("BACKEND_CORS_ORIGINS", pre=True)
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> Union[List[str], str]:
         if isinstance(v, str) and not v.startswith("["):
             return [i.strip() for i in v.split(",")]
@@ -20,8 +18,8 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
 
-    # Database Configuration
-    SQLALCHEMY_DATABASE_URI: str = "sqlite:///./app.db"
+    # Database
+    SQLALCHEMY_DATABASE_URI: Optional[str] = "sqlite:///./app.db"
 
     class Config:
         case_sensitive = True
