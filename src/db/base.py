@@ -1,4 +1,7 @@
 # Import all the models, so that Base has them before being
-# imported by Alembic for autogenerating migrations
+# imported by Alembic
 from src.db.base_class import Base  # noqa
 from src.models.user import User  # noqa
+from src.models.item import Item  # noqa
+from src.models.audit_log import AuditLog  # noqa
+from src.models.notification import Notification  # noqa
