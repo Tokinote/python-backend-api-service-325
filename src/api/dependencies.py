@@ -1,8 +1,8 @@
-from typing import Generator
+from typing import Annotated, Generator
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import jwt, JWTError
+from jose import jwt
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -17,24 +17,25 @@ reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_V1_STR}/auth/login/access-token"
 )
 
-
-def get_db() -> Generator:
-    db = SessionLocal()
+def get_db() -> Generator[Session, None, None]:
     try:
+        db = SessionLocal()
         yield db
     finally:
         db.close()
 
+SessionDep = Annotated[Session, Depends(get_db)]
+TokenDep = Annotated[str, Depends(reusable_oauth2)]
 
 def get_current_user(
-    db: Session = Depends(get_db), token: str = Depends(reusable_oauth2)
+    db: SessionDep, token: TokenDep
 ) -> User:
     try:
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
         )
         token_data = TokenPayload(**payload)
-    except (JWTError, ValidationError):
+    except (jwt.JWTError, ValidationError):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
@@ -44,20 +45,24 @@ def get_current_user(
         raise HTTPException(status_code=404, detail="User not found")
     return user
 
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 def get_current_active_user(
-    current_user: User = Depends(get_current_user),
+    current_user: CurrentUser,
 ) -> User:
     if not crud_user.is_active(current_user):
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
+CurrentActiveUser = Annotated[User, Depends(get_current_active_user)]
 
 def get_current_active_superuser(
-    current_user: User = Depends(get_current_active_user),
+    current_user: CurrentUser,
 ) -> User:
     if not crud_user.is_superuser(current_user):
         raise HTTPException(
-            status_code=403, detail="The user doesn't have enough privileges"
+            status_code=400, detail="The user doesn't have enough privileges"
         )
     return current_user
+
+CurrentSuperuser = Annotated[User, Depends(get_current_active_superuser)]
