@@ -13,3 +13,4 @@ class User(Base):
     is_superuser = Column(Boolean(), default=False)
 
     items = relationship("Item", back_populates="owner")
+    comments = relationship("Comment", back_populates="author", cascade="all, delete-orphan")

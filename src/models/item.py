@@ -1,4 +1,4 @@
-from sqlalchemy import Column, ForeignKey, Integer, String
+from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 
 from src.db.base_class import Base
@@ -11,3 +11,4 @@ class Item(Base):
     owner_id = Column(Integer, ForeignKey("user.id"))
 
     owner = relationship("User", back_populates="items")
+    comments = relationship("Comment", back_populates="item", cascade="all, delete-orphan")
