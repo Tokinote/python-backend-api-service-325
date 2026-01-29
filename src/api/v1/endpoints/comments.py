@@ -14,7 +14,6 @@ def read_comments(
     db: Session = Depends(dependencies.get_db),
     skip: int = 0,
     limit: int = 100,
-    current_user: models.User = Depends(dependencies.get_current_active_user),
 ) -> Any:
     """
     Retrieve comments.
@@ -33,7 +32,7 @@ def create_comment(
     """
     Create new comment.
     """
-    comment = crud.comment.create(db=db, obj_in=comment_in)
+    comment = crud.comment.create_with_author(db=db, obj_in=comment_in, author_id=current_user.id)
     return comment
 
 
@@ -46,16 +45,14 @@ def update_comment(
     current_user: models.User = Depends(dependencies.get_current_active_user),
 ) -> Any:
     """
-    Update a comment.
+    Update an existing comment.
     """
     comment = crud.comment.get(db=db, id=id)
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
+    if not crud.user.is_superuser(current_user) and (comment.author_id != current_user.id):
+        raise HTTPException(status_code=403, detail="Not enough permissions to update this comment")
     
-    # Only allow the author or superuser to update
-    if comment.user_id != current_user.id and not crud.user.is_superuser(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
-        
     comment = crud.comment.update(db=db, db_obj=comment, obj_in=comment_in)
     return comment
 
@@ -73,10 +70,8 @@ def delete_comment(
     comment = crud.comment.get(db=db, id=id)
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
-        
-    # Only allow the author or superuser to delete
-    if comment.user_id != current_user.id and not crud.user.is_superuser(current_user):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
+    if not crud.user.is_superuser(current_user) and (comment.author_id != current_user.id):
+        raise HTTPException(status_code=403, detail="Not enough permissions to delete this comment")
         
     comment = crud.comment.remove(db=db, id=id)
     return comment
