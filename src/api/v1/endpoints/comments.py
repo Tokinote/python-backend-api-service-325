@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -14,11 +14,15 @@ def read_comments(
     db: Session = Depends(dependencies.get_db),
     skip: int = 0,
     limit: int = 100,
+    item_id: Optional[int] = None,
 ) -> Any:
     """
-    Retrieve comments.
+    Retrieve comments. Optionally filter by item_id.
     """
-    comments = crud.comment.get_multi(db, skip=skip, limit=limit)
+    if item_id:
+        comments = crud.comment.get_multi_by_item(db=db, item_id=item_id, skip=skip, limit=limit)
+    else:
+        comments = crud.comment.get_multi(db, skip=skip, limit=limit)
     return comments
 
 
@@ -32,7 +36,28 @@ def create_comment(
     """
     Create new comment.
     """
-    comment = crud.comment.create_with_author(db=db, obj_in=comment_in, author_id=current_user.id)
+    item = crud.item.get(db=db, id=comment_in.item_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
+        
+    comment = crud.comment.create_with_author(
+        db=db, obj_in=comment_in, author_id=current_user.id
+    )
+    return comment
+
+
+@router.get("/{id}", response_model=schemas.Comment)
+def read_comment(
+    *,
+    db: Session = Depends(dependencies.get_db),
+    id: int,
+) -> Any:
+    """
+    Get comment by ID.
+    """
+    comment = crud.comment.get(db=db, id=id)
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
     return comment
 
 
@@ -45,14 +70,14 @@ def update_comment(
     current_user: models.User = Depends(dependencies.get_current_active_user),
 ) -> Any:
     """
-    Update an existing comment.
+    Update a comment.
     """
     comment = crud.comment.get(db=db, id=id)
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
-    if not crud.user.is_superuser(current_user) and (comment.author_id != current_user.id):
-        raise HTTPException(status_code=403, detail="Not enough permissions to update this comment")
-    
+    if not current_user.is_superuser and (comment.author_id != current_user.id):
+        raise HTTPException(status_code=403, detail="Not enough permissions")
+        
     comment = crud.comment.update(db=db, db_obj=comment, obj_in=comment_in)
     return comment
 
@@ -70,8 +95,8 @@ def delete_comment(
     comment = crud.comment.get(db=db, id=id)
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
-    if not crud.user.is_superuser(current_user) and (comment.author_id != current_user.id):
-        raise HTTPException(status_code=403, detail="Not enough permissions to delete this comment")
+    if not current_user.is_superuser and (comment.author_id != current_user.id):
+        raise HTTPException(status_code=403, detail="Not enough permissions")
         
     comment = crud.comment.remove(db=db, id=id)
     return comment
