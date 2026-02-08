@@ -9,17 +9,17 @@ from src.schemas.comment import CommentCreate, CommentUpdate
 
 
 class CRUDComment(CRUDBase[Comment, CommentCreate, CommentUpdate]):
-    def create_with_author(
-        self, db: Session, *, obj_in: CommentCreate, author_id: int
+    def create_with_owner(
+        self, db: Session, *, obj_in: CommentCreate, owner_id: int
     ) -> Comment:
         obj_in_data = jsonable_encoder(obj_in)
-        db_obj = self.model(**obj_in_data, author_id=author_id)
+        db_obj = self.model(**obj_in_data, author_id=owner_id)
         db.add(db_obj)
         db.commit()
         db.refresh(db_obj)
         return db_obj
 
-    def get_multi_by_item(
+    def get_by_item(
         self, db: Session, *, item_id: int, skip: int = 0, limit: int = 100
     ) -> List[Comment]:
         return (
@@ -30,7 +30,7 @@ class CRUDComment(CRUDBase[Comment, CommentCreate, CommentUpdate]):
             .all()
         )
 
-    def get_multi_by_author(
+    def get_by_author(
         self, db: Session, *, author_id: int, skip: int = 0, limit: int = 100
     ) -> List[Comment]:
         return (

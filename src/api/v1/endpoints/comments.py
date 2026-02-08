@@ -20,7 +20,7 @@ def read_comments(
     Retrieve comments. Optionally filter by item_id.
     """
     if item_id:
-        comments = crud.comment.get_multi_by_item(db=db, item_id=item_id, skip=skip, limit=limit)
+        comments = crud.comment.get_by_item(db, item_id=item_id, skip=skip, limit=limit)
     else:
         comments = crud.comment.get_multi(db, skip=skip, limit=limit)
     return comments
@@ -40,9 +40,7 @@ def create_comment(
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
         
-    comment = crud.comment.create_with_author(
-        db=db, obj_in=comment_in, author_id=current_user.id
-    )
+    comment = crud.comment.create_with_owner(db=db, obj_in=comment_in, owner_id=current_user.id)
     return comment
 
 
@@ -75,9 +73,8 @@ def update_comment(
     comment = crud.comment.get(db=db, id=id)
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
-    if not current_user.is_superuser and (comment.author_id != current_user.id):
+    if not crud.user.is_superuser(current_user) and (comment.author_id != current_user.id):
         raise HTTPException(status_code=403, detail="Not enough permissions")
-        
     comment = crud.comment.update(db=db, db_obj=comment, obj_in=comment_in)
     return comment
 
@@ -95,8 +92,7 @@ def delete_comment(
     comment = crud.comment.get(db=db, id=id)
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
-    if not current_user.is_superuser and (comment.author_id != current_user.id):
+    if not crud.user.is_superuser(current_user) and (comment.author_id != current_user.id):
         raise HTTPException(status_code=403, detail="Not enough permissions")
-        
     comment = crud.comment.remove(db=db, id=id)
     return comment
