@@ -1,31 +1,38 @@
-"""
-Main application module for the Python Backend API Service.
-
-This module initializes the FastAPI application, configures CORS,
-sets up the API router, and defines custom exception handlers.
-"""
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
 from src.api.v1.router import api_router
 from src.core.config import settings
 
+tags_metadata = [
+    {
+        "name": "auth",
+        "description": "Authentication operations. Login and token generation.",
+    },
+    {
+        "name": "users",
+        "description": "User management and operations. Includes profile updates and user listings.",
+    },
+    {
+        "name": "roles",
+        "description": "Role-Based Access Control (RBAC) role management.",
+    },
+    {
+        "name": "audit_logs",
+        "description": "System audit and activity logging. Read-only records of actions.",
+    },
+    {
+        "name": "items",
+        "description": "Core item management with category and tag associations.",
+    }
+]
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    description="""
-    ## Python Backend API Service-325
-    
-    This API provides comprehensive endpoints for managing users, items, roles,
-    permissions, and system features like audit logs and notifications.
-    
-    ### Features
-    * **Users & Auth**: Secure JWT-based authentication.
-    * **RBAC**: Role and permission management.
-    * **Entities**: Items, categories, tags, and comments.
-    * **Operations**: Audit logs, background tasks, and mailing.
-    """,
+    description="High-performance Python backend API service with RBAC, Audit Logging, and Content Management features.",
     version="1.0.0",
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    openapi_tags=tags_metadata,
     contact={
         "name": "API Support",
         "email": "support@example.com",
@@ -35,7 +42,6 @@ app = FastAPI(
     }
 )
 
-# Set all CORS enabled origins
 if settings.BACKEND_CORS_ORIGINS:
     app.add_middleware(
         CORSMiddleware,
@@ -46,14 +52,3 @@ if settings.BACKEND_CORS_ORIGINS:
     )
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
-
-
-@app.get("/", tags=["healthcheck"])
-def health_check():
-    """
-    Check if the API is running successfully.
-    
-    Returns:
-        dict: A dictionary containing the status and a welcome message.
-    """
-    return {"status": "ok", "message": "Service is running"}

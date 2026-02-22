@@ -1,61 +1,48 @@
 # Python Backend API Service-325
 
-A high-performance Python backend API service project built with FastAPI, SQLAlchemy, and Pydantic.
+A high-performance Python backend API service project providing core functionality and robust documentation.
 
 ## Features
-- **User Management**: Authentication, authorization, and profile management.
-- **Role-Based Access Control (RBAC)**: Fine-grained permissions and roles.
-- **Content Management**: Create and manage items, categories, tags, and comments.
-- **System Operations**: Audit logging, notifications, and email utilities.
-- **API Documentation**: Auto-generated Swagger UI and ReDoc.
 
-## Requirements
+- **Authentication & Authorization**: Secure JWT-based auth with access tokens.
+- **RBAC**: Advanced Role-Based Access Control utilizing `roles` and `permissions`.
+- **Audit Logging**: Comprehensive system tracking for user actions and data mutations.
+- **Content Management**: Scalable models for `items`, `categories`, `tags`, and user `comments`.
+- **System Operations**: Push notifications and system utility endpoints.
+
+## Getting Started
+
+### Prerequisites
 - Python 3.9+
-- PostgreSQL 13+
-- Redis (optional, for caching/celery)
+- PostgreSQL
 
-## Setup Instructions
+### Installation & Setup
 
-1. **Clone the repository**
+1. Clone the repository.
+2. Create and activate a virtual environment.
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Configure the environment:
+   ```bash
+   cp .env.example .env
+   # Edit .env with your database credentials
+   ```
+5. Start the development server:
+   ```bash
+   uvicorn src.main:app --reload
+   ```
+
+### API Documentation
+
+Once the server is running, the interactive API documentation is automatically generated and available at:
+- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+
+## Development Guidelines
+
+This project uses `pre-commit` hooks for code formatting and linting. Ensure you install the hooks before committing code:
 ```bash
-git clone <repository-url>
-cd python-backend-api-service-325
-```
-
-2. **Create a virtual environment**
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows use `venv\Scripts\activate`
-```
-
-3. **Install dependencies**
-```bash
-pip install -r requirements.txt
-```
-
-4. **Configure environment variables**
-Copy `.env.example` to `.env` and update the database URL and secret keys.
-```bash
-cp .env.example .env
-```
-
-5. **Run database migrations**
-```bash
-alembic upgrade head
-```
-
-6. **Start the application**
-```bash
-uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-## API Documentation
-Once the server is running, you can access the interactive API documentation at:
-- **Swagger UI**: `http://localhost:8000/docs`
-- **ReDoc**: `http://localhost:8000/redoc`
-
-## Testing
-To run the test suite, use pytest:
-```bash
-pytest
+pre-commit install
 ```
