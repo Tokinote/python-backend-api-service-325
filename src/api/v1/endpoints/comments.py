@@ -1,55 +1,73 @@
 from typing import Any, List
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from src import crud, models, schemas
-from src.api import dependencies
+from src.api import dependencies as deps
 
 router = APIRouter()
 
 
-@router.get("/item/{item_id}", response_model=List[schemas.Comment])
-def read_comments_by_item(
-    item_id: int,
-    db: Session = Depends(dependencies.get_db),
+@router.get("/", response_model=List[schemas.Comment])
+def read_comments(
+    db: Session = Depends(deps.get_db),
     skip: int = 0,
     limit: int = 100,
+    current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
-    Retrieve comments for a specific item.
+    Retrieve comments.
     """
-    comments = crud.comment.get_multi_by_item(db=db, item_id=item_id, skip=skip, limit=limit)
+    if crud.user.is_superuser(current_user):
+        comments = crud.comment.get_multi(db, skip=skip, limit=limit)
+    else:
+        comments = crud.comment.get_multi_by_owner(
+            db=db, owner_id=current_user.id, skip=skip, limit=limit
+        )
     return comments
 
 
-@router.post("/item/{item_id}", response_model=schemas.Comment)
-def create_comment_for_item(
+@router.post("/", response_model=schemas.Comment)
+def create_comment(
     *,
-    db: Session = Depends(dependencies.get_db),
-    item_id: int,
+    db: Session = Depends(deps.get_db),
     comment_in: schemas.CommentCreate,
-    current_user: models.User = Depends(dependencies.get_current_active_user),
+    current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
-    Create new comment for an item.
+    Create new comment.
     """
-    item = crud.item.get(db=db, id=item_id)
-    if not item:
-        raise HTTPException(status_code=404, detail="Item not found")
-    
-    # FIX: Pass item_id which was missing in the previous version causing IntegrityError
-    comment = crud.comment.create_with_author(
-        db=db, obj_in=comment_in, author_id=current_user.id, item_id=item_id
-    )
+    comment = crud.comment.create_with_owner(db=db, obj_in=comment_in, owner_id=current_user.id)
+    return comment
+
+
+@router.put("/{id}", response_model=schemas.Comment)
+def update_comment(
+    *,
+    db: Session = Depends(deps.get_db),
+    id: int,
+    comment_in: schemas.CommentUpdate,
+    current_user: models.User = Depends(deps.get_current_active_user),
+) -> Any:
+    """
+    Update an existing comment.
+    """
+    comment = crud.comment.get(db=db, id=id)
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
+    if not crud.user.is_superuser(current_user) and (comment.owner_id != current_user.id):
+        raise HTTPException(status_code=403, detail="Not enough permissions to update this comment")
+    comment = crud.comment.update(db=db, db_obj=comment, obj_in=comment_in)
     return comment
 
 
 @router.delete("/{id}", response_model=schemas.Comment)
 def delete_comment(
     *,
-    db: Session = Depends(dependencies.get_db),
+    db: Session = Depends(deps.get_db),
     id: int,
-    current_user: models.User = Depends(dependencies.get_current_active_user),
+    current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
     Delete a comment.
@@ -57,8 +75,7 @@ def delete_comment(
     comment = crud.comment.get(db=db, id=id)
     if not comment:
         raise HTTPException(status_code=404, detail="Comment not found")
-    if not crud.user.is_superuser(current_user) and (comment.author_id != current_user.id):
-        raise HTTPException(status_code=403, detail="Not enough permissions")
-    
+    if not crud.user.is_superuser(current_user) and (comment.owner_id != current_user.id):
+        raise HTTPException(status_code=403, detail="Not enough permissions to delete this comment")
     comment = crud.comment.remove(db=db, id=id)
     return comment
