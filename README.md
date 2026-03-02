@@ -1,48 +1,43 @@
 # Python Backend API Service-325
 
-A high-performance Python backend API service project providing core functionality and robust documentation.
+A high-performance Python backend API service built with modern frameworks to ensure speed, reliability, and ease of use. 
 
 ## Features
 
-- **Authentication & Authorization**: Secure JWT-based auth with access tokens.
-- **RBAC**: Advanced Role-Based Access Control utilizing `roles` and `permissions`.
-- **Audit Logging**: Comprehensive system tracking for user actions and data mutations.
-- **Content Management**: Scalable models for `items`, `categories`, `tags`, and user `comments`.
-- **System Operations**: Push notifications and system utility endpoints.
+- **Core Functionality**: Full RESTful API setup with optimized database queries.
+- **Authentication & Security**: JWT-based OAuth2 authentication and password hashing.
+- **Role-Based Access Control (RBAC)**: Comprehensive Roles and Permissions management.
+- **User Management**: Creation, updating, active-status toggling, and superuser support.
+- **Domain Modules**:
+  - `Items`, `Categories`, and `Tags` for rich content organization.
+  - `Comments` system for interactive feedback.
+  - `Notifications` module for user alerting.
+  - `Audit Logs` for compliance and tracking system activity.
+- **Documentation**: Auto-generated Swagger UI and ReDoc.
 
-## Getting Started
+## Setup Instructions
 
-### Prerequisites
-- Python 3.9+
-- PostgreSQL
-
-### Installation & Setup
-
-1. Clone the repository.
-2. Create and activate a virtual environment.
-3. Install dependencies:
+1. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
-4. Configure the environment:
+
+2. **Environment Configuration**:
+   Copy `.env.example` to `.env` and fill in the required values (e.g., POSTGRES_SERVER, SECRET_KEY).
+
+3. **Database Migrations**:
+   Ensure your PostgreSQL instance is running, then apply migrations:
    ```bash
-   cp .env.example .env
-   # Edit .env with your database credentials
+   alembic upgrade head
    ```
-5. Start the development server:
+
+4. **Run the Application**:
    ```bash
    uvicorn src.main:app --reload
    ```
 
-### API Documentation
+## API Documentation
 
-Once the server is running, the interactive API documentation is automatically generated and available at:
-- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
-
-## Development Guidelines
-
-This project uses `pre-commit` hooks for code formatting and linting. Ensure you install the hooks before committing code:
-```bash
-pre-commit install
-```
+Once the development server is running, visit the auto-generated documentation endpoints:
+- **Swagger UI**: `http://127.0.0.1:8000/docs`
+- **ReDoc**: `http://127.0.0.1:8000/redoc`
