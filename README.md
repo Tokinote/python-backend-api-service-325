@@ -1,43 +1,57 @@
 # Python Backend API Service-325
 
-A high-performance Python backend API service built with modern frameworks to ensure speed, reliability, and ease of use. 
+A high-performance Python backend API service providing a robust foundation for building scalable web applications.
 
 ## Features
 
-- **Core Functionality**: Full RESTful API setup with optimized database queries.
-- **Authentication & Security**: JWT-based OAuth2 authentication and password hashing.
-- **Role-Based Access Control (RBAC)**: Comprehensive Roles and Permissions management.
-- **User Management**: Creation, updating, active-status toggling, and superuser support.
-- **Domain Modules**:
-  - `Items`, `Categories`, and `Tags` for rich content organization.
-  - `Comments` system for interactive feedback.
-  - `Notifications` module for user alerting.
-  - `Audit Logs` for compliance and tracking system activity.
-- **Documentation**: Auto-generated Swagger UI and ReDoc.
+- **Authentication & Authorization**: Secure JWT-based authentication, complete with Role-Based Access Control (RBAC) and granular Permissions.
+- **Core Entities**: Full CRUD operations for Users, Items, Categories, Tags, and Comments.
+- **System & Monitoring**: Audit Logging for tracking changes, Notifications system, and System health check endpoints.
+- **Utilities**: Integrated email sending utilities.
+- **Developer Experience**: Configured with pre-commit hooks, PEP8 compliance, and structured for maintainability.
 
-## Setup Instructions
+## Prerequisites
 
-1. **Install dependencies**:
+- Python 3.9+
+- PostgreSQL or compatible SQL database
+- Redis (optional, for caching/celery)
+
+## Setup and Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd python-backend-api-service-325
+   ```
+
+2. **Create a virtual environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows use `venv\Scripts\activate`
+   ```
+
+3. **Install dependencies**
    ```bash
    pip install -r requirements.txt
    ```
 
-2. **Environment Configuration**:
-   Copy `.env.example` to `.env` and fill in the required values (e.g., POSTGRES_SERVER, SECRET_KEY).
-
-3. **Database Migrations**:
-   Ensure your PostgreSQL instance is running, then apply migrations:
+4. **Configuration**
    ```bash
-   alembic upgrade head
+   cp .env.example .env
    ```
+   Update the `.env` file with your database credentials and secret keys.
 
-4. **Run the Application**:
+5. **Run the application**
    ```bash
-   uvicorn src.main:app --reload
+   uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
 ## API Documentation
 
-Once the development server is running, visit the auto-generated documentation endpoints:
-- **Swagger UI**: `http://127.0.0.1:8000/docs`
-- **ReDoc**: `http://127.0.0.1:8000/redoc`
+Once the server is running, interactive API documentation is automatically generated and available at:
+- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+
+## Contributing
+
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines on how to contribute to this project.
