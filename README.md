@@ -1,57 +1,32 @@
 # Python Backend API Service-325
 
-A high-performance Python backend API service providing a robust foundation for building scalable web applications.
+A high-performance Python backend API service providing robust core functionality and comprehensive resource management.
 
 ## Features
 
-- **Authentication & Authorization**: Secure JWT-based authentication, complete with Role-Based Access Control (RBAC) and granular Permissions.
-- **Core Entities**: Full CRUD operations for Users, Items, Categories, Tags, and Comments.
-- **System & Monitoring**: Audit Logging for tracking changes, Notifications system, and System health check endpoints.
-- **Utilities**: Integrated email sending utilities.
-- **Developer Experience**: Configured with pre-commit hooks, PEP8 compliance, and structured for maintainability.
+- **Authentication & Authorization**: JWT-based auth, Role-Based Access Control (RBAC) with granular Roles and Permissions.
+- **Resource Management**: Complete CRUD operations for Users, Items, Categories, and Tags.
+- **System Management**: Audit logging, notifications, email utilities, and internal system health checks.
+- **Social & Interaction**: Integrated commenting system for resources.
 
-## Prerequisites
+## Quick Start
 
+### Prerequisites
 - Python 3.9+
-- PostgreSQL or compatible SQL database
-- Redis (optional, for caching/celery)
+- PostgreSQL
 
-## Setup and Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd python-backend-api-service-325
-   ```
-
-2. **Create a virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows use `venv\Scripts\activate`
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configuration**
-   ```bash
-   cp .env.example .env
-   ```
-   Update the `.env` file with your database credentials and secret keys.
-
-5. **Run the application**
-   ```bash
-   uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
-   ```
+### Installation
+1. Clone the repository.
+2. Install dependencies: `pip install -r requirements.txt` (or via `poetry` if configured).
+3. Copy `.env.example` to `.env` and configure your database URI and secrets.
+4. Start the server: `uvicorn src.main:app --reload`
 
 ## API Documentation
 
-Once the server is running, interactive API documentation is automatically generated and available at:
+Interactive API documentation is automatically generated. Once the application is running, visit:
 - **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
 - **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
 ## Contributing
 
-Please see [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines on how to contribute to this project.
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests.
