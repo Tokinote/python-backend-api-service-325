@@ -1,13 +1,14 @@
-# Python Backend API Service-325
+# Python Backend API Service 325
 
-A high-performance Python backend API service providing robust core functionality and comprehensive resource management.
+A high-performance Python backend API service built with FastAPI, SQLAlchemy, and PostgreSQL.
 
 ## Features
-
-- **Authentication & Authorization**: JWT-based auth, Role-Based Access Control (RBAC) with granular Roles and Permissions.
-- **Resource Management**: Complete CRUD operations for Users, Items, Categories, and Tags.
-- **System Management**: Audit logging, notifications, email utilities, and internal system health checks.
-- **Social & Interaction**: Integrated commenting system for resources.
+- **Authentication & Authorization:** JWT-based auth, Role-Based Access Control (RBAC) with Roles and Permissions.
+- **User Management:** Create, read, update, and delete users.
+- **Content Management:** Manage Items, Categories, and Tags.
+- **Social Features:** Item comments and nested discussions.
+- **System & Admin:** Audit logging, Notifications, and System health checks.
+- **Email Integration:** Background tasks for sending utility emails.
 
 ## Quick Start
 
@@ -17,16 +18,14 @@ A high-performance Python backend API service providing robust core functionalit
 
 ### Installation
 1. Clone the repository.
-2. Install dependencies: `pip install -r requirements.txt` (or via `poetry` if configured).
-3. Copy `.env.example` to `.env` and configure your database URI and secrets.
-4. Start the server: `uvicorn src.main:app --reload`
+2. Create a virtual environment and activate it.
+3. Install dependencies: `pip install -r requirements.txt`
+4. Copy `.env.example` to `.env` and configure your database settings.
+5. Run database migrations (Alembic).
+6. Start the development server: `uvicorn src.main:app --reload`
 
-## API Documentation
-
-Interactive API documentation is automatically generated. Once the application is running, visit:
-- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
-
-## Contributing
-
-Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests.
+## Documentation
+- Automatic interactive API documentation is available at `/docs` (Swagger UI).
+- Alternative API documentation is available at `/redoc` (ReDoc).
+- See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for detailed development guidelines.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for rules on contributing to this project.
