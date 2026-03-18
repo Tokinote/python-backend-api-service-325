@@ -1,31 +1,43 @@
-# Python Backend API Service 325
+# Python Backend API Service-325
 
-A high-performance Python backend API service built with FastAPI, SQLAlchemy, and PostgreSQL.
+A high-performance Python backend API service built with FastAPI, SQLAlchemy, and Pydantic. This service provides a robust foundation for building scalable web applications with comprehensive role-based access control and system monitoring.
 
 ## Features
-- **Authentication & Authorization:** JWT-based auth, Role-Based Access Control (RBAC) with Roles and Permissions.
-- **User Management:** Create, read, update, and delete users.
-- **Content Management:** Manage Items, Categories, and Tags.
-- **Social Features:** Item comments and nested discussions.
-- **System & Admin:** Audit logging, Notifications, and System health checks.
-- **Email Integration:** Background tasks for sending utility emails.
 
-## Quick Start
+- **Authentication & Authorization**: JWT-based authentication, Role-Based Access Control (RBAC) with granular permissions.
+- **Core Entities**: Full CRUD operations for Users, Items, Categories, Tags, and Comments.
+- **System Operations**: Automated Audit Logging, Email Notifications, and System Health Checks.
+- **Security**: Password hashing with bcrypt, secure token handling, and CORS middleware.
+- **Database**: SQLAlchemy ORM with PostgreSQL support and Alembic migrations.
+
+## Getting Started
 
 ### Prerequisites
 - Python 3.9+
 - PostgreSQL
 
 ### Installation
-1. Clone the repository.
-2. Create a virtual environment and activate it.
-3. Install dependencies: `pip install -r requirements.txt`
-4. Copy `.env.example` to `.env` and configure your database settings.
-5. Run database migrations (Alembic).
-6. Start the development server: `uvicorn src.main:app --reload`
+
+1. Clone the repository
+2. Create a virtual environment: `python -m venv venv`
+3. Activate the environment: `source venv/bin/activate`
+4. Install dependencies: `pip install -r requirements.txt`
+5. Copy `.env.example` to `.env` and configure your database and SMTP settings.
+
+### Running the Application
+
+```bash
+uvicorn src.main:app --reload
+```
+
+The API will be available at `http://localhost:8000`.
 
 ## Documentation
-- Automatic interactive API documentation is available at `/docs` (Swagger UI).
-- Alternative API documentation is available at `/redoc` (ReDoc).
-- See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for detailed development guidelines.
-- See [CONTRIBUTING.md](CONTRIBUTING.md) for rules on contributing to this project.
+
+- [Development Guide](docs/DEVELOPMENT.md)
+- [API Reference](docs/API_REFERENCE.md)
+- [Contributing Guidelines](CONTRIBUTING.md)
+
+## License
+
+MIT License
